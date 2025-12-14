@@ -1,0 +1,87 @@
+{
+  "available_account_subsidies": 12433862,
+  "content_reward_percent": 6500,
+  "current_aslot": 97738903,
+  "current_hbd_supply": {
+    "amount": "34760379918",
+    "nai": "@@000000013",
+    "precision": 3
+  },
+  "current_remove_threshold": 200,
+  "current_supply": {
+    "amount": "481216323827",
+    "nai": "@@000000021",
+    "precision": 3
+  },
+  "current_witness": "therealwolf",
+  "delegation_return_period": 432000,
+  "dhf_interval_ledger": {
+    "amount": "43016",
+    "nai": "@@000000013",
+    "precision": 3
+  },
+  "downvote_pool_percent": 2500,
+  "early_voting_seconds": 86400,
+  "hbd_interest_rate": 1500,
+  "hbd_print_rate": 10000,
+  "hbd_start_percent": 2000,
+  "hbd_stop_percent": 2000,
+  "head_block_id": "05cf91262c62dcbfa2e2d66793d12f68381dbbb5",
+  "head_block_number": 97489190,
+  "id": 0,
+  "init_hbd_supply": {
+    "amount": "0",
+    "nai": "@@000000013",
+    "precision": 3
+  },
+  "last_budget_time": "2025-07-09T08:36:51",
+  "last_irreversible_block_num": 97489190,
+  "max_consecutive_recurrent_transfer_failures": 10,
+  "max_open_recurrent_transfers": 255,
+  "max_recurrent_transfer_end_date": 730,
+  "maximum_block_size": 65536,
+  "mid_voting_seconds": 172800,
+  "min_recurrent_transfers_recurrence": 24,
+  "next_daily_maintenance_time": "2025-07-09T19:31:33",
+  "next_maintenance_time": "2025-07-09T09:36:51",
+  "num_pow_witnesses": 172,
+  "participation_count": 128,
+  "pending_rewarded_vesting_hive": {
+    "amount": "563889519",
+    "nai": "@@000000021",
+    "precision": 3
+  },
+  "pending_rewarded_vesting_shares": {
+    "amount": "1035425469666835",
+    "nai": "@@000000037",
+    "precision": 6
+  },
+  "proposal_fund_percent": 1000,
+  "recent_slots_filled": "340282366920938463463374607431768211455",
+  "reverse_auction_seconds": 0,
+  "time": "2025-07-09T09:05:09",
+  "total_pow": 514415,
+  "total_reward_fund_hive": {
+    "amount": "0",
+    "nai": "@@000000021",
+    "precision": 3
+  },
+  "total_reward_shares2": "0",
+  "total_vesting_fund_hive": {
+    "amount": "187278522559",
+    "nai": "@@000000021",
+    "precision": 3
+  },
+  "total_vesting_shares": {
+    "amount": "312144472055260689",
+    "nai": "@@000000037",
+    "precision": 6
+  },
+  "vesting_reward_percent": 1500,
+  "virtual_supply": {
+    "amount": "645180380043",
+    "nai": "@@000000021",
+    "precision": 3
+  },
+  "vote_power_reserve_rate": 10
+}
