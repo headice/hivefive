@@ -391,6 +391,33 @@
       <div class="col-md-6 mb-4">
         <div class="card h-100">
           <div class="card-header py-2">Latest Blocks</div>
+          <div class="p-3 border-bottom bg-light">
+            <form id="custom-block-form" class="row g-2 align-items-end custom-form">
+              <div class="col-6">
+                <label class="form-label mb-1" for="customBlockNum">Block #</label>
+                <input type="number" class="form-control form-control-sm" id="customBlockNum" min="0" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label mb-1" for="customWitness">Witness</label>
+                <input type="text" class="form-control form-control-sm" id="customWitness" placeholder="account" required>
+              </div>
+              <div class="col-4">
+                <label class="form-label mb-1" for="customTxCount">Txns</label>
+                <input type="number" class="form-control form-control-sm" id="customTxCount" min="0" value="0" required>
+              </div>
+              <div class="col-4">
+                <label class="form-label mb-1" for="customOpsCount">Ops</label>
+                <input type="number" class="form-control form-control-sm" id="customOpsCount" min="0" value="0" required>
+              </div>
+              <div class="col-8">
+                <label class="form-label mb-1" for="customBlockTime">Timestamp</label>
+                <input type="text" class="form-control form-control-sm" id="customBlockTime" required>
+              </div>
+              <div class="col-4">
+                <button class="btn btn-danger btn-sm w-100" type="submit">Add block</button>
+              </div>
+            </form>
+          </div>
           <div class="card-body p-0 scrollable-container" id="blocks-container"></div>
           <div class="card-footer text-center py-2">
             <button class="btn btn-danger btn-sm">See More Blocks</button>
@@ -402,6 +429,33 @@
       <div class="col-md-6 mb-4">
         <div class="card h-100">
           <div class="card-header py-2">Latest Transactions</div>
+          <div class="p-3 border-bottom bg-light">
+            <form id="custom-transaction-form" class="row g-2 align-items-end custom-form">
+              <div class="col-12">
+                <label class="form-label mb-1" for="customTxId">Transaction ID</label>
+                <input type="text" class="form-control form-control-sm" id="customTxId" placeholder="hash" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label mb-1" for="customTxType">Type</label>
+                <input type="text" class="form-control form-control-sm" id="customTxType" placeholder="transfer" required>
+              </div>
+              <div class="col-3">
+                <label class="form-label mb-1" for="customTxIndex">Trx #</label>
+                <input type="number" class="form-control form-control-sm" id="customTxIndex" min="0" value="0" required>
+              </div>
+              <div class="col-3">
+                <label class="form-label mb-1" for="customTxBlock">Block</label>
+                <input type="number" class="form-control form-control-sm" id="customTxBlock" min="0" value="0" required>
+              </div>
+              <div class="col-9">
+                <label class="form-label mb-1" for="customTxDate">Date</label>
+                <input type="text" class="form-control form-control-sm" id="customTxDate" required>
+              </div>
+              <div class="col-3">
+                <button class="btn btn-danger btn-sm w-100" type="submit">Add trx</button>
+              </div>
+            </form>
+          </div>
           <div class="card-body p-0 scrollable-container" id="transactions-container"></div>
           <div class="card-footer text-center py-2">
             <button class="btn btn-danger btn-sm">See More Transactions</button>
@@ -445,13 +499,46 @@
       background-position: center;
       vertical-align: middle;
     }
+
+    .custom-form .form-label {
+      font-size: 11px;
+      font-weight: 600;
+    }
   </style>
 
   <script>
     let lastFetchedBlock = 0;
     const API_NODE = "https://api.hive.blog";
+    const customBlocks = [];
+    const customTransactions = [];
 
-    async function fetchBlocks() {
+    function renderBlockRow({ blockNum, witness, timestamp, txns, ops }) {
+      const safeWitness = witness || "unknown";
+      return `
+        <div class="block-row">
+          <div><strong>Block:</strong> <a href="#">${blockNum}</a></div>
+          <div><strong>Witness:</strong>
+            <span class="user-avatar" style="background-image:url('https://images.ecency.com/u/${safeWitness}/avatar/small');"></span>
+            ${safeWitness}
+          </div>
+          <div>${timestamp || ""}</div>
+          <div>Txns: ${txns ?? 0} &nbsp; Ops: ${ops ?? 0}</div>
+        </div>
+      `;
+    }
+
+    function renderTransactionRow({ id, type, idx, date }) {
+      return `
+        <div class="block-row">
+          <div><strong>ID:</strong> ${id || "N/A"}</div>
+          <div><strong>Type:</strong> ${type || "unknown"}</div>
+          <div><strong>Trx in Block:</strong> ${idx ?? 0}</div>
+          <div><strong>Date:</strong> ${date || ""}</div>
+        </div>
+      `;
+    }
+
+    async function fetchBlocks(force = false) {
       const props = await fetch(API_NODE, {
         method: "POST",
         body: JSON.stringify({
@@ -464,13 +551,13 @@
       }).then(r => r.json());
 
       const headBlock = props.result.head_block_number;
-      if (headBlock <= lastFetchedBlock) return;
+      if (!force && headBlock <= lastFetchedBlock) return;
       lastFetchedBlock = headBlock;
 
       const blocksContainer = document.getElementById("blocks-container");
       const transactionsContainer = document.getElementById("transactions-container");
-      let blocksHTML = "";
-      let transactionsHTML = "";
+      let blocksHTML = customBlocks.map(renderBlockRow).join("");
+      let transactionsHTML = customTransactions.map(renderTransactionRow).join("");
 
       for (let i = 0; i < 5; i++) {
         const blockNum = headBlock - i;
@@ -492,28 +579,16 @@
         const ops = blockData.result.transactions.reduce((sum, tx) => sum + tx.operations.length, 0);
         const timestamp = blockData.result.timestamp;
 
-        blocksHTML += `
-        <div class="block-row">
-          <div><strong>Block:</strong> <a href="#">${blockNum}</a></div>
-          <div><strong>Witness:</strong> 
-            <span class="user-avatar" style="background-image:url('https://images.ecency.com/u/${witness}/avatar/small');"></span>
-            ${witness}
-          </div>
-          <div>${timestamp}</div>
-          <div>Txns: ${txns} &nbsp; Ops: ${ops}</div>
-        </div>
-      `;
+        blocksHTML += renderBlockRow({ blockNum, witness, timestamp, txns, ops });
 
         blockData.result.transactions.forEach((tx, idx) => {
           const firstOp = tx.operations[0] ? tx.operations[0][0] : "unknown";
-          transactionsHTML += `
-          <div class="block-row">
-            <div><strong>ID:</strong> ${tx.transaction_id || "N/A"}</div>
-            <div><strong>Type:</strong> ${firstOp}</div>
-            <div><strong>Trx in Block:</strong> ${idx}</div>
-            <div><strong>Date:</strong> ${timestamp}</div>
-          </div>
-        `;
+          transactionsHTML += renderTransactionRow({
+            id: tx.transaction_id || "N/A",
+            type: firstOp,
+            idx,
+            date: timestamp
+          });
         });
       }
 
@@ -521,7 +596,53 @@
       transactionsContainer.innerHTML = transactionsHTML;
     }
 
+    function initCustomForms() {
+      const blockForm = document.getElementById("custom-block-form");
+      const txForm = document.getElementById("custom-transaction-form");
+
+      const blockTimeInput = document.getElementById("customBlockTime");
+      const txDateInput = document.getElementById("customTxDate");
+      const getNow = () => new Date().toISOString().slice(0, 19).replace("T", " ");
+      if (blockTimeInput) blockTimeInput.value = getNow();
+      if (txDateInput) txDateInput.value = getNow();
+
+      if (blockForm) {
+        blockForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const blockNum = Number(document.getElementById("customBlockNum").value);
+          const witness = document.getElementById("customWitness").value.trim();
+          const txns = Number(document.getElementById("customTxCount").value);
+          const ops = Number(document.getElementById("customOpsCount").value);
+          const timestamp = document.getElementById("customBlockTime").value.trim();
+
+          customBlocks.unshift({ blockNum, witness, txns, ops, timestamp });
+          customBlocks.splice(10);
+          fetchBlocks(true);
+          blockForm.reset();
+          if (blockTimeInput) blockTimeInput.value = getNow();
+        });
+      }
+
+      if (txForm) {
+        txForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const id = document.getElementById("customTxId").value.trim();
+          const type = document.getElementById("customTxType").value.trim();
+          const idx = Number(document.getElementById("customTxIndex").value);
+          const blockNum = Number(document.getElementById("customTxBlock").value);
+          const date = document.getElementById("customTxDate").value.trim();
+
+          customTransactions.unshift({ id, type, idx: `${idx} (block ${blockNum})`, date });
+          customTransactions.splice(10);
+          fetchBlocks(true);
+          txForm.reset();
+          if (txDateInput) txDateInput.value = getNow();
+        });
+      }
+    }
+
     fetchBlocks();
+    initCustomForms();
     setInterval(fetchBlocks, 60000);
   </script>
   <!-- Модальное окно -->
